@@ -25,6 +25,8 @@
   function pushUndo(s) { undo.push(s || snapshot()); if (undo.length > 50) undo.shift(); const b = $('#undo-btn'); if (b) b.disabled = false; }
   function limitFor(r, mode) { if (!r || !r.ch) return null; const m = S.cat.meta; return num(r.stats[mode === 'salto' ? m.jumpStat : m.moveStat]); }
   const sideOf = d => (C.SIDES[d.side] ? d.side : 'azul');
+  /** Tapete activo: imagen propia (este navegador) o uno de fábrica elegido. */
+  const curMat = () => matSrc || (S.mesa.matId ? art.matFile(S.mesa.matId) : null);
   const save = () => R.sync.saveMesa();
 
   /* ---------- geometría ---------- */
@@ -119,8 +121,9 @@
       </div></details>
       <details class="dd"><summary class="btn sm">${art.icon('terrain')}Terreno</summary><div class="dd-menu">${S.cat.terrain.map(t => `<button type="button" class="dd-item" data-act="addTer" data-k="${esc(t.id)}"><span class="swatch" style="background:${esc(t.color)}"></span>${esc(t.name)}<small>${esc(tprops(t))}</small></button>`).join('')}</div></details>
       <details class="dd"><summary class="btn sm">${art.icon('image')}Tapete</summary><div class="dd-menu">
-        <label class="btn sm file">${art.icon('upload')}${matSrc ? 'Cambiar imagen' : 'Subir imagen'}<input type="file" accept="image/*" data-change="matFile" aria-label="Imagen del tapete"></label>
-        ${matSrc ? `<fieldset class="seg"><legend class="lbl" style="margin-bottom:4px">Ajuste</legend><label><input type="radio" name="mat-fit" value="slice" data-change="matFit" ${S.mesa.matFit !== 'none' ? 'checked' : ''}><span class="opt">Recortar</span></label><label><input type="radio" name="mat-fit" value="none" data-change="matFit" ${S.mesa.matFit === 'none' ? 'checked' : ''}><span class="opt">Estirar</span></label></fieldset><button type="button" class="btn sm danger" data-act="matRemove">${art.icon('trash')}Quitar tapete</button>` : `<p class="muted">Foto o render del tapete. Se ajusta a ${esc(fmt(W))}×${esc(fmt(H))}${esc(st.unit())}. Queda guardado en este navegador.</p>`}
+        ${art.mats().map(m => `<button type="button" class="dd-item" data-act="matPick" data-id="${esc(m.id)}" aria-pressed="${!matSrc && S.mesa.matId === m.id}">${!matSrc && S.mesa.matId === m.id ? art.icon('check') : '<span class="ico" aria-hidden="true"></span>'}${esc(m.name || m.id)}</button>`).join('')}${art.mats().length ? '<div class="dd-sep"></div>' : ''}
+        <label class="btn sm file">${art.icon('upload')}${matSrc ? 'Cambiar mi imagen' : 'Subir mi imagen'}<input type="file" accept="image/*" data-change="matFile" aria-label="Imagen del tapete"></label>
+        ${curMat() ? `<fieldset class="seg"><legend class="lbl" style="margin-bottom:4px">Ajuste</legend><label><input type="radio" name="mat-fit" value="slice" data-change="matFit" ${S.mesa.matFit !== 'none' ? 'checked' : ''}><span class="opt">Recortar</span></label><label><input type="radio" name="mat-fit" value="none" data-change="matFit" ${S.mesa.matFit === 'none' ? 'checked' : ''}><span class="opt">Estirar</span></label></fieldset><button type="button" class="btn sm danger" data-act="matRemove">${art.icon('trash')}Sin tapete</button>` : `<p class="muted">Foto o render del tapete. Se ajusta a ${esc(fmt(W))}×${esc(fmt(H))}${esc(st.unit())}. Tu imagen queda guardada en este navegador.</p>`}
       </div></details>
       <details class="dd"><summary class="btn sm">${art.icon('layers')}Capas</summary><div class="dd-menu">${lay('mov', 'Movimiento')}${lay('salto', 'Salto')}${lay('armas', 'Alcance de armas')}${lay('rejilla', 'Rejilla')}${lay('zonas', 'Zonas de despliegue')}</div></details>
       <span class="grow"></span>
@@ -134,9 +137,10 @@
   function drawStatic() {
     const el = $('#L-static'); if (!el) return;
     const { W, H } = dims(), L = S.ui.layers, dd = clamp(num(S.cat.meta.deployDepth, 6), 0, H / 2);
-    $('#board').classList.toggle('has-mat', !!matSrc);
+    const mat = curMat();
+    $('#board').classList.toggle('has-mat', !!mat);
     let g = `<rect class="felt" x="0" y="0" width="${W}" height="${H}"/>`;
-    if (matSrc) g += `<image class="mat" href="${esc(matSrc)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="${S.mesa.matFit === 'none' ? 'none' : 'xMidYMid slice'}" clip-path="url(#tableClip)"/>`;
+    if (mat) g += `<image class="mat" href="${esc(mat)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="${S.mesa.matFit === 'none' ? 'none' : 'xMidYMid slice'}" clip-path="url(#tableClip)"/>`;
     if (L.zonas && dd > 0) g += `<rect class="zone-rojo" x="0" y="0" width="${W}" height="${dd}"/><rect class="zone-azul" x="0" y="${H - dd}" width="${W}" height="${dd}"/><text class="zone-l" x="0.4" y="${dd - 0.4}" font-size="${T * 0.8}">DESPLIEGUE HOSTIL</text><text class="zone-l" x="0.4" y="${H - dd + T * 1.1}" font-size="${T * 0.8}">DESPLIEGUE ALIADO</text>`;
     if (L.rejilla) {
       let p1 = '', p6 = '';
@@ -152,7 +156,7 @@
     const el = $('#L-ter'); if (!el) return;
     el.innerHTML = S.mesa.terrain.map(t => {
       const tt = st.terType(t.type), sel = S.ui.mesaKind === 'ter' && S.ui.mesaSel === t.id;
-      const src = art.src('ter:' + tt.id);
+      const src = art.terrain(tt.id);
       const hw = t.w / 2, hh = t.h / 2, cid = 'tc-' + t.id.replace(/[^a-zA-Z0-9_-]/g, '_');
       const shape = t.shape === 'ellipse' ? `<ellipse cx="0" cy="0" rx="${hw}" ry="${hh}"/>` : `<rect x="${-hw}" y="${-hh}" width="${t.w}" height="${t.h}"/>`;
       const cls = ['ter', tt.impassable ? 'imp' : '', tt.difficult ? 'dif' : '', src ? 'img' : '', sel ? 'sel' : ''].join(' ');
@@ -533,7 +537,8 @@
     rmDep: () => { const d = selDep(); if (!d) return; pushUndo(); S.mesa.deps = S.mesa.deps.filter(x => x !== d); selectMesa(null, null); save(); drawAll(); M.renderSide(); R.app.announce('Unidad retirada. Podés deshacerlo.'); },
     openHangar: el => { S.ui.sel = el.dataset.id; R.app.go('hangar'); },
     tokRemove: el => { art.set('tok:' + el.dataset.ch, null); drawTok(); M.renderSide(); },
-    matRemove: () => { art.kv.del('mat'); matSrc = null; drawStatic(); $('#mesa-tb').innerHTML = toolbar(); R.app.toast('Tapete quitado.'); }
+    matRemove: () => { art.kv.del('mat'); matSrc = null; S.mesa.matId = null; save(); drawStatic(); $('#mesa-tb').innerHTML = toolbar(); R.app.toast('Tapete quitado.'); },
+    matPick: el => { art.kv.del('mat'); matSrc = null; S.mesa.matId = el.dataset.id; save(); drawStatic(); $('#mesa-tb').innerHTML = toolbar(); }
   });
   Object.assign(R.changes, {
     layer: el => { S.ui.layers[el.dataset.l] = el.checked; st.saveUI(); drawAll(); },
@@ -544,7 +549,7 @@
     matFit: el => { S.mesa.matFit = el.value; save(); drawStatic(); },
     matFile: async el => {
       const f = el.files && el.files[0]; if (!f) return;
-      try { const v = await art.readMat(f); matSrc = v.src; matLoaded = true; const ok = await art.kv.set('mat', v); drawStatic(); $('#mesa-tb').innerHTML = toolbar(); R.app.toast(ok ? 'Tapete cargado.' : 'Tapete cargado solo por esta sesión: el navegador no permite guardarlo.'); }
+      try { const v = await art.readMat(f); matSrc = v.src; matLoaded = true; S.mesa.matId = null; save(); const ok = await art.kv.set('mat', v); drawStatic(); $('#mesa-tb').innerHTML = toolbar(); R.app.toast(ok ? 'Tapete cargado.' : 'Tapete cargado solo por esta sesión: el navegador no permite guardarlo.'); }
       catch (e) { R.app.toast(e.message || 'No se pudo leer la imagen.'); }
     },
     tokFile: async el => {

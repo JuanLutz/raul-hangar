@@ -12,7 +12,8 @@
 .ad-items .grp { padding: var(--s3) var(--s4) 4px; }
 .ali { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px var(--s4); text-align: left; background: none; border: 0; border-left: 2px solid transparent; color: var(--ink); }
 .ali > span:last-child { min-width: 0; display: flex; flex-direction: column; }
-.ali .ico, .ali .mod-img { width: 20px; height: 20px; object-fit: contain; }
+.ali .ico { width: 20px; height: 20px; }
+.ali .mod-img { width: 30px; height: 30px; object-fit: contain; margin: -4px -5px; }
 .ali b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ali small { font-size: var(--fs-xs); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ali:hover { background: rgba(92, 242, 255, 0.04); }

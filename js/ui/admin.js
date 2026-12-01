@@ -43,9 +43,12 @@
   const fChips = (label, path, sel, opts) => `<fieldset class="field"><legend class="lbl" style="margin-bottom:6px">${label} <span class="muted" style="text-transform:none;letter-spacing:0">· ninguno = todos</span></legend><div class="chips">${opts.map(o => `<label class="chk"><input type="checkbox" data-path="${path}" data-kind="arr" data-v="${esc(o.id)}" ${sel.includes(o.id) ? 'checked' : ''}><span>${esc(o.name)}</span></label>`).join('')}</div></fieldset>`;
   const statGrid = (path, obj, kind) => `<div class="sgrid">${S.cat.stats.map(s => { const v = obj ? obj[s.id] : null; const show = v != null && (kind === 'num' || num(v) !== 0); return `<label class="field"><span class="lbl" title="${esc(s.name)}">${esc(s.short)}<span class="sr-only"> ${esc(s.name)}</span></span><input type="number" inputmode="decimal" step="any" data-path="${path}.${esc(s.id)}" data-kind="${kind}" value="${show ? esc(v) : ''}" placeholder="0"></label>`; }).join('')}</div>`;
   const block = (title, html) => `<section class="fb"><h3 class="lbl">${title}</h3>${html}</section>`;
-  function artPick(key, label, fallback, hint, max) {
+  /** Selector de imagen. factory = ruta del arte de fábrica que se usa mientras no haya imagen propia. */
+  function artPick(key, label, fallback, hint, max, factory) {
     const src = art.src(key);
-    return `<div class="artpick"><div class="artpick-prev">${src ? art.img(src, '') : fallback}</div><div class="artpick-b"><b>${label}</b><p class="muted">${hint}</p><div class="row"><label class="btn sm file">${art.icon('upload')}${src ? 'Cambiar' : 'Subir'}<input type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" data-change="artFile" data-key="${esc(key)}" data-max="${max || 512}" aria-label="${label}"></label>${src ? `<button type="button" class="btn sm ghost" data-act="artRemove" data-key="${esc(key)}">Quitar</button>` : ''}</div></div></div>`;
+    const prev = src ? art.img(src, '') : factory ? art.img(factory, '') : fallback;
+    const state = src ? 'Imagen propia.' : factory ? 'Usando el arte de fábrica.' : 'Usando la figura provisoria.';
+    return `<div class="artpick"><div class="artpick-prev">${prev}</div><div class="artpick-b"><b>${label}</b><p class="muted">${state} ${hint}</p><div class="row"><label class="btn sm file">${art.icon('upload')}${src ? 'Cambiar' : 'Subir'}<input type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" data-change="artFile" data-key="${esc(key)}" data-max="${max || 512}" aria-label="${label}"></label>${src ? `<button type="button" class="btn sm ghost" data-act="artRemove" data-key="${esc(key)}">Quitar</button>` : ''}</div></div></div>`;
   }
   const delCtl = usage => S.ui.confirm === 'adel'
     ? `<span class="confirm" role="alert">${usage ? esc(usage) + ' ' : ''}¿Eliminar?<button type="button" class="btn sm danger" data-act="adelOk">Sí</button><button type="button" class="btn sm" data-act="cancel">No</button></span>`
@@ -102,7 +105,7 @@
       return head(it, n ? `Lo usan ${n} unidades.` : '') + `<div class="scroll af">
         ${block('General', `<div class="grid2">${fText('Nombre', 'name', it.name, 'maxlength="40"')}${fSel('Tipo', 'typeId', it.typeId, S.cat.types)}${fSel('Clase', 'classId', it.classId, S.cat.classes)}${fNum('Capacidad (t)', 'tons', it.tons)}${fNum('Ranuras', 'slots', it.slots, 1)}${fNum(`Base (${esc(u)})`, 'base', it.base, 0.05)}</div>`)}
         ${block('Atributos base', statGrid('stats', it.stats, 'num'))}
-        ${block('Imágenes', `<div class="artgrid">${artPick('ch:' + it.id, 'Imagen del hangar', r.ch ? art.placeholder(r.type ? r.type.shape : 'mecha', '') : ph, 'SVG o PNG, idealmente con fondo transparente.', 512)}${artPick('tok:' + it.id, 'Miniatura de la mesa', ph, 'Foto o render visto desde arriba. Se recorta en círculo.', 320)}</div>`)}
+        ${block('Imágenes', `<div class="artgrid">${artPick('ch:' + it.id, 'Imagen del hangar', r.ch ? art.placeholder(r.type ? r.type.shape : 'mecha', '') : ph, 'SVG o PNG, idealmente con fondo transparente.', 512, art.builtin('units', it.id))}${artPick('tok:' + it.id, 'Miniatura de la mesa', ph, 'Vista desde arriba; se recorta en círculo.', 320, art.builtin('tokens', it.id))}</div>`)}
         ${block('Descripción', fArea('Descripción', 'desc', it.desc))}
       </div>`;
     }
@@ -114,14 +117,14 @@
         ${block('Arma', `<label class="check"><input type="checkbox" id="w-toggle" data-change="weaponToggle" ${w ? 'checked' : ''}><span>Es un arma</span></label>${w ? `${fBool('Cuerpo a cuerpo', 'weapon.melee', w.melee)}<div class="grid2">${w.melee ? `<p class="muted" style="align-self:end">Alcance de cuerpo a cuerpo: ${esc(fmt(S.cat.meta.meleeReach) + st.unit())} (Ajustes).</p>` : fNum(`Alcance (${esc(st.unit().trim())})`, 'weapon.range', w.range, 1)}${fCls('Daño', 'weapon.damage', w.damage)}</div>` : ''}`)}
         ${block('Modificadores de atributos', statGrid('stats', it.stats, 'mod'))}
         ${block('Rasgos y descripción', fList('Rasgos', 'traits', it.traits) + fArea('Descripción', 'desc', it.desc))}
-        ${block('Ícono', artPick('mod:' + it.id, 'Ícono del módulo', art.icon(art.catIcon(it), 'c-' + it.cat), 'SVG o PNG cuadrado. Se ve en las ranuras.', 128))}
+        ${block('Ícono', artPick('mod:' + it.id, 'Ícono del módulo', art.icon(art.catIcon(it), 'c-' + it.cat), 'SVG o PNG cuadrado. Se ve en las ranuras.', 128, art.builtin('modules', it.id)))}
       </div>`;
     }
     if (s.id === 'terreno') {
       return head(it, '') + `<div class="scroll af">
         ${block('General', `<div class="grid2">${fText('Nombre', 'name', it.name, 'maxlength="32"')}<label class="field"><span class="lbl">Color</span><input type="color" data-path="color" data-kind="text" value="${esc(it.color)}"></label>${fSel('Forma inicial', 'shape', it.shape, [{ id: 'rect', name: 'Rectángulo' }, { id: 'ellipse', name: 'Elipse' }])}${fSel('Cobertura', 'cover', it.cover, Object.keys(C.COVER).map(k => ({ id: k, name: C.COVER[k] })))}${fNum(`Ancho inicial (${esc(st.unit().trim())})`, 'w', it.w, 0.5)}${fNum(`Profundidad inicial (${esc(st.unit().trim())})`, 'h', it.h, 0.5)}</div>`)}
         ${block('Reglas en la mesa', fBool('Tapa la línea de visión', 'los', it.los) + fBool('Terreno difícil: cuesta el doble moverse dentro', 'difficult', it.difficult) + fBool('Infranqueable: no se puede atravesar caminando', 'impassable', it.impassable))}
-        ${block('Textura', artPick('ter:' + it.id, 'Imagen del terreno', `<span class="swatch" style="width:64px;height:64px;background:${esc(it.color)}"></span>`, 'Se recorta a la forma de cada pieza.', 512))}
+        ${block('Textura', artPick('ter:' + it.id, 'Imagen del terreno', `<span class="swatch" style="width:64px;height:64px;background:${esc(it.color)}"></span>`, 'Se recorta a la forma de cada pieza.', 512, art.builtin('terrain', it.id)))}
       </div>`;
     }
     // opciones

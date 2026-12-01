@@ -53,6 +53,20 @@
   A.has = key => !!A.src(key);
   A.set = (key, v) => { if (v) S.art[key] = v; else delete S.art[key]; R.sync.artChanged(key); };
 
+  /* ---------- arte de fábrica (assets/, listado en assets/manifest.js) ---------- */
+  const PACK = window.Raul.ASSETS || {};
+  const entry = (group, name) => (Array.isArray(PACK[group]) ? PACK[group].find(x => (typeof x === 'string' ? x : x && x.id) === name) : null);
+  /** Ruta de un archivo de fábrica, o null si no está en el manifiesto. */
+  A.builtin = function (group, name) {
+    const e = entry(group, name); if (!e) return null;
+    return `assets/${group}/${typeof e === 'string' ? e + '.svg' : e.file}`;
+  };
+  A.mats = () => (Array.isArray(PACK.mats) ? PACK.mats.filter(m => m && m.id && m.file) : []);
+  A.matFile = id => A.builtin('mats', id);
+  /** Textura de un tipo de terreno: la subida en Admin o la de fábrica. */
+  A.terrain = id => A.src('ter:' + id) || A.builtin('terrain', id);
+  const legSuffix = (shape, visual) => (shape === 'mecha' && visual && visual !== 'bipedo' && LEGS[visual] ? '-' + visual : '');
+
   /* ---------- figuras provisorias (200×200) ---------- */
   const BODY = {
     mecha: '<rect x="86" y="24" width="28" height="18" rx="4"/><rect x="92" y="30" width="16" height="4" class="g"/>' +
@@ -73,22 +87,30 @@
     multipata: '<path d="M86 122L56 148L40 188M114 122L144 148L160 188M92 124L76 158L70 190M108 124L124 158L130 190" class="l"/>',
     flotante: '<path d="M82 126h36l20 24H62z"/><ellipse cx="100" cy="166" rx="36" ry="6" class="g"/><ellipse cx="100" cy="180" rx="22" ry="4" class="g"/>'
   };
+  /** Figura genérica de un tipo: arte de fábrica si existe, si no el dibujo provisorio. */
   A.placeholder = function (shape, visual) {
+    const b = A.builtin('units', 'type-' + shape + legSuffix(shape, visual)) || A.builtin('units', 'type-' + shape);
+    return b ? A.img(b, '', 'art-img') : A.drawn(shape, visual);
+  };
+  A.drawn = function (shape, visual) {
     const body = BODY[shape] || BODY.mecha;
     const legs = shape === 'mecha' ? (LEGS[visual] || LEGS.bipedo) : '';
     return `<svg class="ph-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><ellipse cx="100" cy="194" rx="62" ry="5" class="b"/>${legs}${body}</svg>`;
   };
-  /** Imagen de una unidad en el hangar. */
+  /** Imagen de una unidad en el hangar: subida en Admin > arte de fábrica del chasis > figura del tipo. */
   A.unit = function (r, alt) {
     const ch = r.ch; if (!ch) return '';
     const src = A.src('ch:' + ch.id) || A.src('type:' + ch.typeId);
-    return src ? A.img(src, alt, 'art-img') : A.placeholder(r.type ? r.type.shape : 'mecha', r.visual);
+    if (src) return A.img(src, alt, 'art-img');
+    const shape = r.type ? r.type.shape : 'mecha';
+    const b = A.builtin('units', ch.id + legSuffix(shape, r.visual)) || A.builtin('units', ch.id);
+    return b ? A.img(b, alt, 'art-img') : A.placeholder(shape, r.visual);
   };
-  /** Imagen para una miniatura en la mesa (o null para usar el glifo). */
-  A.token = ch => (ch ? (A.src('tok:' + ch.id) || A.src('ch:' + ch.id) || A.src('type:' + ch.typeId)) : null);
+  /** Miniatura de la mesa: foto subida > ficha cenital de fábrica > imagen del hangar (o null para el glifo). */
+  A.token = ch => (ch ? (A.src('tok:' + ch.id) || A.builtin('tokens', ch.id) || A.src('ch:' + ch.id) || A.src('type:' + ch.typeId)) : null);
   A.catIcon = m => (m.weapon ? (m.weapon.melee ? 'blade' : 'crosshair') : ({ sistema: 'chip', blindaje: 'shield', soporte: 'antenna' }[m.cat] || 'chip'));
   A.modIcon = function (m, cls) {
-    const src = A.src('mod:' + m.id);
+    const src = A.src('mod:' + m.id) || A.builtin('modules', m.id);
     return src ? A.img(src, '', 'mod-img ' + (cls || '')) : A.icon(A.catIcon(m), 'c-' + m.cat + ' ' + (cls || ''));
   };
 
