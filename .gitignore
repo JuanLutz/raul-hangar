@@ -1,0 +1,8 @@
+# Configuración local de herramientas
+.claude/
+.vscode/
+node_modules/
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

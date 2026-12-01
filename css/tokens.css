@@ -1,0 +1,53 @@
+/*
+  Tokens de diseño · Hangar Raul
+  Pantalla de especificaciones de una nave: oscuro profundo, holograma cian, acentos ámbar y magenta.
+  Una sola apariencia (oscura) a propósito. Todo entra en una pantalla: nada de scroll de página.
+  Tipos: Tektur (títulos), Archivo (interfaz), Martian Mono (números).
+*/
+:root {
+  color-scheme: dark;
+
+  --void: #05080e;
+  --panel: #0b1422;
+  --panel-2: #101c2f;
+  --raise: #15233a;
+  --well: #070d18;
+  --line: #1d2d46;
+  --line-hi: #335078;
+  --holo: #5cf2ff;
+  --holo-2: #2bb3cc;
+  --holo-soft: rgba(92, 242, 255, 0.10);
+  --signal: #ff5a9f;
+  --amber: #ffb84d;
+  --violet: #b39bff;
+  --mint: #7dffc0;
+  --ink: #eef6ff;
+  --ink-2: #b9cbe0;
+  --ink-3: #91a7c0;
+  --on-holo: #00141a;
+
+  --arwes-frames-bg-color: rgba(12, 21, 36, 0.94);
+  --arwes-frames-line-color: #2c4769;
+  --arwes-frames-deco-color: var(--holo);
+
+  --f-display: "Tektur", "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-ui: "Archivo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-data: "Martian Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.35rem;
+  --fs-2xl: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --tap: 44px;
+  --bar-h: 56px;
+  --nav-h: 60px;
+  --gutter-l: max(12px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(12px, env(safe-area-inset-right, 0px));
+}
