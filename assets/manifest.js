@@ -15,6 +15,12 @@ window.Raul.ASSETS = {
   units: ['canonera', 'cazador-flotante', 'cazador-multipata', 'cazador-orugas', 'cazador', 'escuadra', 'explorador-flotante', 'explorador-multipata', 'explorador-orugas', 'explorador', 'guardian-flotante', 'guardian-multipata', 'guardian-orugas', 'guardian', 'reconocimiento', 'tanque-pesado', 'titan-flotante', 'titan-multipata', 'titan-orugas', 'titan', 'type-aereo', 'type-infanteria', 'type-mecha-flotante', 'type-mecha-multipata', 'type-mecha-orugas', 'type-mecha', 'type-tanque'],
   tokens: ['canonera', 'cazador', 'escuadra', 'explorador', 'guardian', 'reconocimiento', 'tanque-pesado', 'titan'],
   modules: ['ablativo', 'canon-auto', 'ceramico', 'cohetes', 'cuchilla', 'designador', 'ecm', 'escudo', 'fusiles', 'internos', 'lanzallamas', 'laser', 'martillo', 'misiles-aa', 'obus', 'retrocohetes', 'riel', 'servos'],
-  terrain: [],
-  mats: []
+  terrain: ['edificio', 'muro', 'bosque', 'ruinas', 'escombros', 'agua', 'colina'],
+  mats: [
+    { id: 'desierto-industrial', name: 'Desierto industrial', file: 'desierto-industrial.svg' },
+    { id: 'ciudad-en-ruinas', name: 'Ciudad en ruinas', file: 'ciudad-en-ruinas.svg' },
+    { id: 'cubierta-orbital', name: 'Cubierta orbital', file: 'cubierta-orbital.svg' },
+    { id: 'tundra-congelada', name: 'Tundra congelada', file: 'tundra-congelada.svg' },
+    { id: 'pantano-selvatico', name: 'Pantano selvático', file: 'pantano-selvatico.svg' }
+  ]
 };

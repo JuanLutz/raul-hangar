@@ -21,7 +21,7 @@ Necesita internet solo para las tipografías (Google Fonts) y los marcos de Arwe
 
 ## Arte de fábrica
 
-La carpeta `assets/` trae un pack de ilustraciones SVG de estilo industrial: los 8 chasis de fábrica con sus variantes de locomoción (bípedo, orugas, multípodo, antigravedad), figuras genéricas por tipo, 18 íconos de módulos y 8 fichas cenitales para la mesa. Abrí `assets/gallery.html` para verlas todas.
+La carpeta `assets/` trae un pack de ilustraciones SVG de estilo industrial: los 8 chasis de fábrica con sus variantes de locomoción (bípedo, orugas, multípodo, antigravedad), figuras genéricas por tipo, 18 íconos de módulos, 8 fichas cenitales para la mesa, 5 tapetes (desierto industrial, ciudad en ruinas, cubierta orbital, tundra congelada, pantano selvático) y texturas para los 7 tipos de terreno. Abrí `assets/gallery.html` para verlas todas.
 
 `assets/manifest.js` lista qué archivos existen. Para sumar arte nuevo, copiá el archivo a su carpeta y agregá su nombre al manifiesto; no hace falta tocar JavaScript:
 
