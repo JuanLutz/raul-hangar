@@ -4,6 +4,7 @@ Consola para probar el diseño de unidades del juego: armás mechas, tanques, in
 
 ## Cómo abrirla
 
+- **En línea (GitHub Pages):** https://juanlutz.github.io/raul-hangar/ — cada `git push` a `main` actualiza el sitio en un par de minutos. Lo que cambies queda guardado en tu navegador.
 - **Local:** doble clic en `index.html`. No hace falta servidor ni compilar. Lo que cambies queda en ese navegador.
 - **Publicada (Artifact de Claude):** catálogo, unidades e imágenes se comparten en una base común. La mesa (posiciones, tapete) queda en cada navegador.
 - Para pasar datos entre copias: **Admin › Datos › Exportar** y después **Importar** en la otra (incluye las imágenes).
